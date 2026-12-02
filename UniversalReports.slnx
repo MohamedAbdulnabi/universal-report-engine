@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/UniversalReports.Demo/UniversalReports.Demo.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/UniversalReports.Core/UniversalReports.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UniversalReports.Tests/UniversalReports.Tests.csproj" />
+  </Folder>
+</Solution>
