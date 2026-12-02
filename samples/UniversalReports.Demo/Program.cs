@@ -3,6 +3,9 @@ using UniversalReports.Demo;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
+
 builder.Services.AddScoped<ISearchService<TripSearch, TripRow>, TripSearchService>();
 builder.Services.AddUniversalReports(reports => reports.Add<TripSearch, TripRow>("trips", "Trips overview"));
 
@@ -13,6 +16,9 @@ app.MapGet("/api/reports", (ReportRegistry registry) =>
 
 app.MapGet("/api/reports/{key}/columns", (string key, ReportEngine engine) =>
     engine.GetColumns(key));
+
+app.MapGet("/api/reports/{key}/filters", (string key, ReportEngine engine) =>
+    engine.GetFilters(key));
 
 app.MapGet("/api/reports/{key}/run", async (
     string key,

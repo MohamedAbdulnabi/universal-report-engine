@@ -105,6 +105,45 @@ public class ColumnDiscoveryTests
     }
 }
 
+public class FilterDiscoveryTests
+{
+    [Fact]
+    public void Describes_every_user_facing_filter_with_its_kind()
+    {
+        var kinds = FilterDiscovery.Discover(typeof(PersonSearch)).ToDictionary(f => f.Key, f => f.Kind);
+
+        Assert.Equal(FilterKind.Text, kinds["Name"]);
+        Assert.Equal(FilterKind.Number, kinds["MinId"]);
+        Assert.Equal(FilterKind.Date, kinds["Since"]);
+        Assert.Equal(FilterKind.Boolean, kinds["Active"]);
+        Assert.Equal(FilterKind.Choice, kinds["Kind"]);
+    }
+
+    [Fact]
+    public void Never_offers_context_bound_properties_to_the_user()
+    {
+        var keys = FilterDiscovery.Discover(typeof(PersonSearch)).Select(f => f.Key);
+
+        Assert.DoesNotContain("SeeAll", keys);
+    }
+
+    [Fact]
+    public void Choice_filters_list_the_enum_names()
+    {
+        var kind = FilterDiscovery.Discover(typeof(PersonSearch)).Single(f => f.Key == "Kind");
+
+        Assert.Equal(["Staff", "Guest"], kind.Options);
+    }
+
+    [Fact]
+    public void Titles_are_humanized()
+    {
+        var title = FilterDiscovery.Discover(typeof(PersonSearch)).Single(f => f.Key == "MinId").Title;
+
+        Assert.Equal("Min Id", title);
+    }
+}
+
 public class SearchBinderTests
 {
     private static readonly IReadOnlyDictionary<string, object?> NoContext = new Dictionary<string, object?>();

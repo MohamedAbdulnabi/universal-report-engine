@@ -42,6 +42,18 @@ public class DemoApiTests(WebApplicationFactory<Program> factory) : IClassFixtur
     }
 
     [Fact]
+    public async Task Filters_are_described_as_json_without_the_context_flag()
+    {
+        var filters = await GetJson("/api/reports/trips/filters");
+        var byKey = filters.EnumerateArray().ToDictionary(f => f.GetProperty("key").GetString()!);
+
+        Assert.DoesNotContain("IncludeCancelled", byKey.Keys);
+        Assert.Equal("Choice", byKey["Status"].GetProperty("kind").GetString());
+        Assert.Equal("Cancelled", byKey["Status"].GetProperty("options")[2].GetString());
+        Assert.Equal("Date", byKey["From"].GetProperty("kind").GetString());
+    }
+
+    [Fact]
     public async Task Cancelled_trips_need_the_trusted_permission_not_a_query_flag()
     {
         var anonymous = await GetJson("/api/reports/trips/run?IncludeCancelled=true");

@@ -8,6 +8,9 @@ public sealed class ReportEngine(IServiceProvider services, ReportRegistry regis
     public IReadOnlyList<ReportColumn> GetColumns(string key) =>
         ColumnDiscovery.Discover(registry.Get(key).RowType);
 
+    public IReadOnlyList<FilterField> GetFilters(string key) =>
+        FilterDiscovery.Discover(registry.Get(key).SearchType);
+
     public async Task<ReportTable> RunAsync(ReportRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

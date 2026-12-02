@@ -74,7 +74,7 @@ public static partial class ColumnDiscovery
         return true;
     }
 
-    private static string Humanize(string name) => WordBoundary().Replace(name, " ");
+    internal static string Humanize(string name) => WordBoundary().Replace(name, " ");
 
     [GeneratedRegex("(?<=[a-z0-9])(?=[A-Z])")]
     private static partial Regex WordBoundary();

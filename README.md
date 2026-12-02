@@ -19,6 +19,7 @@ ReportRequest ──► SearchBinder ──► ISearchService<TSearch, TRow> ─
 | Piece | Responsibility |
 |---|---|
 | `ColumnDiscovery` | Reads the row type by reflection. Keeps simple properties (text, numbers, booleans, dates, enums), skips complex ones, `[ReportIgnore]` properties, and any column whose title is longer than 40 characters. Titles come from `[Display(Name=...)]` or the humanized property name. |
+| `FilterDiscovery` | Describes the search model's filters (text, number, boolean, date, choice with its options) so a UI can build its form with no per-report code. Context-bound properties are never listed. |
 | `SearchBinder` | Converts raw string filters (case-insensitive names) into the typed search model: nullable numbers, dates, enums, booleans. Bad values raise a `ReportRequestException` that names the filter. |
 | `[FromContext("Name")]` | Marks a search property that is filled **only** from trusted host context (for example a permission flag), never from user filters. |
 | `ReportEngine` | Runs the report, keeps the requested column order, formats cells (`true` becomes `Yes`, `null` becomes empty) and applies a row cap. |
@@ -71,6 +72,7 @@ dotnet run --project samples/UniversalReports.Demo
 |---|---|
 | `GET /api/reports` | Registered reports |
 | `GET /api/reports/trips/columns` | Discovered columns (ignored and over-long ones are absent) |
+| `GET /api/reports/trips/filters` | Discovered filters (the context-bound flag is absent) |
 | `GET /api/reports/trips/run?destination=aswan` | JSON table |
 | `GET /api/reports/trips/run?format=csv&columns=Title,Status` | CSV download with chosen columns |
 | `GET /api/reports/trips/run?format=html` | HTML page, printable to PDF |
@@ -84,7 +86,7 @@ Unknown report: `404`. Unknown column, bad filter value or unknown format: `400`
 dotnet test
 ```
 
-28 tests cover column discovery, filter binding, the trusted-context rule, formatting, the row cap, CSV and HTML export (escaping, BOM, formula neutralization), and the sample API end to end.
+33 tests cover column and filter discovery, filter binding, the trusted-context rule, formatting, the row cap, CSV and HTML export (escaping, BOM, formula neutralization), and the sample API end to end.
 
 ## Project layout
 
